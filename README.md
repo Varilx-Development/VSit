@@ -12,6 +12,9 @@
   <a href="https://github.com/Varilx-Development/VSit/releases">
     <img src="https://img.shields.io/github/v/release/Varilx-Development/VSit" alt="Latest Release">
   </a>
+  <a href="https://github.com/Varilx-Development/VSit/blob/main/LICENSE">
+    <img src="https://img.shields.io/github/license/Varilx-Development/VSit" alt="MIT License">
+  </a>
 </p>
 
 <p align="center">
@@ -24,119 +27,69 @@
 
 # VSit
 
-**VSit** is a fully customizable sitting plugin for Minecraft servers.  
-Players can sit using commands or by interacting with various blocks.
+**VSit** is a lightweight, fully customizable sitting and crawling plugin for **Paper** and **Purpur** servers (**Minecraft 1.21 – 26.4.1**, single universal JAR).
+Developed by **Veylor Development** and used on [Veylor.NET](https://veylor.net).
 
 ---
 
-## 🔧 Features
+## Features
 
-- Sit by using `/sit` or clicking on stairs, carpets, and slabs
-- Sit on other players
-- **Crawl mode**: Use `/crawl` command to enter crawling mode with swimming pose
+- Sit using `/sit` or by clicking stairs, carpets, and slabs
+- Sit on other players (with configurable height and cooldown; sneak to eject)
+- **Crawl mode**: Use `/crawl` to crawl with configurable auto-stop triggers (jump, sneak, damage, vertical movement)
 - Empty hand requirement option for sitting and crawling
-- Prevent shift-click sitting on players
-- Eject players by crouching while sitting on them
-- **Auto-stop crawling**: Automatically stop crawling on jump, sneak, damage, or vertical movement (configurable)
-- Full language customization via [MiniMessage](https://docs.advntr.dev/minimessage/format.html)
-- Permissions support
-- Easily reload config with `/vsit reload`
+- Per-world blocklist for blocks, players, and crawling
+- Full [MiniMessage](https://docs.advntr.dev/minimessage/format.html) language customization (set any message to `""` to silence it)
+- Permissions support and live config reload with `/sit reload`
 
 ---
 
-## ✅ Permissions
+## Compatibility
 
-| Permission       | Description                          |
-|------------------|--------------------------------------|
-| `vsit.sit`       | Allows the user to sit               |
-| `vsit.crawl`     | Allows the user to crawl             |
-| `vsit.crawl.toggle` | Allows players to use the `/crawl toggle` command |
-| `vsit.reload`    | Allows reloading the plugin config   |
+| Platform | Minecraft Versions | Java |
+|----------|--------------------|------|
+| Paper / Purpur | `1.21` – `1.21.11` | Java 21+ |
+| Paper / Purpur | `26.1` – `26.4.1` | Java 25+ |
 
 ---
 
-## 🎮 How to Use
+## Permissions
 
-### Sitting
-You can sit by:
+| Permission          | Description                                      |
+|---------------------|--------------------------------------------------|
+| `vsit.sit`          | Allows the user to sit                           |
+| `vsit.toggle`       | Allows players to toggle block sitting (`/sit toggle`) |
+| `vsit.crawl`        | Allows the user to crawl                         |
+| `vsit.crawl.toggle` | Allows players to toggle crawling (`/crawl toggle`) |
+| `vsit.reload`       | Allows reloading the plugin configuration        |
 
-- Using the `/sit` command  
-- Right-clicking supported blocks (stairs, carpets, slabs)
-- Right-clicking on other players (if not shift-clicking)
+---
 
-### Crawling
-- Use `/crawl` command to enter/exit crawling mode
-- **Swimming pose**: Players will appear in a swimming position while crawling
-- **Auto-stop**: Crawling automatically stops on jump, sneak, damage, or vertical movement (configurable)
-- **Empty hand requirement**: If enabled in config, you must have an empty main hand to crawl
+## Commands
 
-### Commands
-- `/sit` - Sit on the block below you
-- `/crawl` - Enter/exit crawling mode
-- `/crawl toggle` - Enable/disable crawling for yourself
-- `/crawl stop` - Stop crawling (alternative to `/crawl`)
-- `/vsit reload` - Reload the plugin configuration (admin only)
+- `/sit` – Sit on the block below you
+- `/sit toggle` – Enable/disable clicking blocks to sit for yourself
+- `/sit reload` – Reload configuration and language files (admin / console)
+- `/crawl` – Enter/exit crawling mode
+- `/crawl toggle` – Enable/disable crawling for yourself
+- `/crawl stop` – Stop crawling
 
+### Preview
 
-### 🖼️ Preview
-
-| `/sit` Command | Sitting on Stairs | Sitting on Players |
-|----------------|-------------------|---------------------|
+| `/sit` Command | Sitting on Carpets & Stairs | Sitting on Players |
+|----------------|-----------------------------|---------------------|
 | ![slashsit](https://github.com/Varilx-Development/VSit/blob/main/assets/slashsit.gif?raw=true) | ![carpets](https://github.com/Varilx-Development/VSit/blob/main/assets/carpets.gif?raw=true) | ![players](https://github.com/Varilx-Development/VSit/blob/main/assets/OtherPlayers.gif?raw=true) |
 
 ---
 
-## ⚙️ Configuration Example
+## Configuration
 
-### `config.yml`
+`config.yml` and `lang/en.yml` / `lang/de.yml` are generated automatically on first start. Set any message in `lang/*.yml` to `""` to disable that message completely without sending blank lines.
 
-```yaml
-language: "en"
+---
 
-enabled: true
-players:
-  enabled: true
-  require-empty-hand: false
-  blocked-worlds:
-    - "SOME_CUSTOM_DISABLED_WORLD"
+## Support & Community
 
-blocks:
-  enabled: true
-  require-empty-hand: false
-  right-click: true
-  left-click: false
-  blocked-worlds:
-    - "DISABLED_WORLD"
-  blocks:
-    - STAIR
-    - CARPET
-    - SLAB
-
-crawl:
-  enabled: true
-  require-empty-hand: false
-  blocked-worlds:
-    - "SOME_CUSTOM_DISABLED_WORLD"
-  stop-on-jump: true
-  stop-on-sneak: true
-  stop-on-damage: true
-  stop-on-vertical-movement: true
-```
-
-### language.yml
-```yaml
-# Using MiniMessage format
-
-prefix: "<b><gradient:#08FB22:#BBFDAD>[VSit]</gradient></b><reset><!i><gray> "
-
-startup: "<prefix>VSit has started up!"
-
-commands:
-  sit: "<prefix>You are now sitting down"
-  reload: "<prefix>The configuration has been reloaded"
-```
-
-## 🛟 Need Help?
-
-Join our Discord for support, updates, or to report bugs:
-<p align="center"> <a href="https://discord.gg/ZPyb9g6Gs4"> <img src="https://cdn.varilx.de/raw/Zm9inS.png" alt="Join our Discord" width="400"> </a> </p>
+- **Discord:** [discord.gg/ZPyb9g6Gs4](https://discord.gg/ZPyb9g6Gs4)
+- **Support Veylor Development:** [Patreon](https://www.patreon.com/Veylor) · [veylor.net/donate](https://veylor.net/donate)
+- **License:** MIT

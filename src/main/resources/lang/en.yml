@@ -9,6 +9,7 @@ commands:
     stopped: "<prefix><yellow>You stood up"
     occupied: "<prefix><red>You can't sit there because someone is already sitting there!"
     empty-hand-required: "<prefix><red>You need to have an empty hand to sit down"
+    no-block: "<prefix><red>There is no solid block below you to sit on"
     player:
       success: "<prefix><green>You are now sitting on <yellow>%player%</yellow></green>"
       stopped: "<prefix><yellow>You stopped sitting on %player%</yellow>"
