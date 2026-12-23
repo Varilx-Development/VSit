@@ -50,7 +50,7 @@ dependencies {
     // Lombok & JetBrains Annotations (compile-only, not shaded into plugin jar)
     compileOnly("org.projectlombok:lombok:1.18.38")
     annotationProcessor("org.projectlombok:lombok:1.18.38")
-    compileOnly("org.jetbrains:annotations:26.0.2")
+    compileOnly("org.jetbrains:annotations:26.1.0")
 
     // Base API
     implementation("de.varilx:base-api:1.3.3")
@@ -70,7 +70,7 @@ dependencies {
     // Forward-API compile proof against Paper 26.4.x + Java 25 (never shipped)
     modernApiCompileClasspath("io.papermc.paper:paper-api:$paperModernVersion")
     modernApiCompileClasspath("org.projectlombok:lombok:1.18.38")
-    modernApiCompileClasspath("org.jetbrains:annotations:26.0.2")
+    modernApiCompileClasspath("org.jetbrains:annotations:26.1.0")
     modernApiCompileClasspath("de.varilx:base-api:1.3.3")
 }
 
