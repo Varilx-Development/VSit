@@ -12,6 +12,7 @@ commands:
       stopped: "<prefix><yellow>Du bist von %player% aufgestanden!"
       cooldown: "<prefix><red>Bitte warte, bevor du wieder auf einen Spieler sitzt"
     empty-hand-required: "<prefix><red>Du musst eine leere Hand haben, um dich hinzusetzen"
+    no-block: "<prefix><red>Unter dir befindet sich kein Block zum Hinsetzen"
   crawl:
     started: "<prefix><green>Du krabbelst jetzt"
     stopped: "<prefix><yellow>Du hast aufgehört zu krabbeln"

@@ -4,18 +4,13 @@ import com.mojang.brigadier.Command;
 import de.varilx.BaseAPI;
 import de.varilx.configuration.VaxConfiguration;
 import de.varilx.sit.VSit;
-import de.varilx.utils.language.LanguageUtils;
 import io.papermc.paper.command.brigadier.Commands;
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
 import org.bukkit.Location;
-import org.bukkit.NamespacedKey;
 import org.bukkit.block.Block;
-import org.bukkit.configuration.Configuration;
 import org.bukkit.entity.Player;
-import org.bukkit.metadata.FixedMetadataValue;
 import org.bukkit.persistence.PersistentDataType;
 
-import javax.naming.Name;
 import java.util.concurrent.CompletableFuture;
 
 public class SitCommand {
@@ -24,58 +19,80 @@ public class SitCommand {
         plugin.getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event -> {
             event.registrar().register(
                     Commands.literal("sit")
-                            .requires(ctx -> ctx.getSender().hasPermission("vsit.sit"))
-                            .requires(ctx -> ctx.getSender() instanceof Player)
+                            .requires(ctx -> ctx.getSender().hasPermission("vsit.sit") || ctx.getSender().hasPermission("vsit.reload"))
                             .executes(ctx -> {
-                                VaxConfiguration configuration = BaseAPI.get().getConfiguration();
-                                Player player = (Player) ctx.getSource().getSender();
-                                Block blockBelow = getBlockBelow(player);
+                                if (!(ctx.getSource().getSender() instanceof Player player)) {
+                                    return 0;
+                                }
+                                if (!player.hasPermission("vsit.sit")) {
+                                    return 0;
+                                }
 
+                                VaxConfiguration configuration = BaseAPI.get().getConfiguration();
+                                if (!configuration.getBoolean("enabled")) {
+                                    return 0;
+                                }
+                                if (configuration.getStringList("blocks.blocked-worlds").contains(player.getWorld().getName())) {
+                                    return 0;
+                                }
                                 if (configuration.getBoolean("blocks.require-empty-hand") && !player.getInventory().getItemInMainHand().isEmpty()) {
-                                    player.sendMessage(LanguageUtils.getMessage("commands.sit.empty-hand-required"));
+                                    plugin.sendMessage(player, "commands.sit.empty-hand-required");
+                                    return 0;
+                                }
+
+                                Block blockBelow = getBlockBelow(player);
+                                if (blockBelow == null) {
+                                    plugin.sendMessage(player, "commands.sit.no-block");
                                     return 0;
                                 }
 
                                 boolean isSpecialBlock = false;
+                                boolean seated = false;
                                 for (String block : configuration.getStringList("blocks.blocks")) {
                                     if (blockBelow.getType().name().toLowerCase().contains(block.toLowerCase())) {
-                                        plugin.sitDown(player, blockBelow, false);
+                                        seated = plugin.sitDown(player, blockBelow, false);
                                         isSpecialBlock = true;
                                         break;
                                     }
                                 }
 
                                 if (!isSpecialBlock) {
-                                    plugin.sitDown(player, blockBelow, true);
+                                    seated = plugin.sitDown(player, blockBelow, true);
                                 }
 
-                                player.sendMessage(LanguageUtils.getMessage("commands.sit.success"));
-                                return 1;
+                                if (seated) {
+                                    plugin.sendMessage(player, "commands.sit.success");
+                                    return Command.SINGLE_SUCCESS;
+                                }
+                                return 0;
                             })
                             .then(Commands.literal("toggle")
-                                .requires(ctx -> ctx.getSender().hasPermission("vsit.toggle"))
-                                .executes(ctx -> {
-                                    Player player = (Player) ctx.getSource().getSender();
-                                    if(player.getPersistentDataContainer().getOrDefault(plugin.getSitBlockedKey(), PersistentDataType.BOOLEAN, false)) {
-                                        player.getPersistentDataContainer().set(plugin.getSitBlockedKey(), PersistentDataType.BOOLEAN, false);
-                                        player.sendMessage(LanguageUtils.getMessage("commands.toggle.enabled"));
-                                    } else {
-                                        player.getPersistentDataContainer().set(plugin.getSitBlockedKey(), PersistentDataType.BOOLEAN, true);
-                                        player.sendMessage(LanguageUtils.getMessage("commands.toggle.disabled"));
-                                    }
-                                    return Command.SINGLE_SUCCESS;
-                                })
+                                    .requires(ctx -> ctx.getSender() instanceof Player && ctx.getSender().hasPermission("vsit.toggle"))
+                                    .executes(ctx -> {
+                                        Player player = (Player) ctx.getSource().getSender();
+                                        if (player.getPersistentDataContainer().getOrDefault(plugin.getSitBlockedKey(), PersistentDataType.BOOLEAN, false)) {
+                                            player.getPersistentDataContainer().set(plugin.getSitBlockedKey(), PersistentDataType.BOOLEAN, false);
+                                            plugin.sendMessage(player, "commands.toggle.enabled");
+                                        } else {
+                                            player.getPersistentDataContainer().set(plugin.getSitBlockedKey(), PersistentDataType.BOOLEAN, true);
+                                            plugin.sendMessage(player, "commands.toggle.disabled");
+                                        }
+                                        return Command.SINGLE_SUCCESS;
+                                    })
                             )
                             .then(Commands.literal("reload")
                                     .requires(ctx -> ctx.getSender().hasPermission("vsit.reload"))
                                     .executes(ctx -> {
                                         CompletableFuture.runAsync(() -> {
-                                            BaseAPI.get().getConfiguration().reload();
-                                            BaseAPI.get().getDatabaseConfiguration().reload();
-                                            BaseAPI.get().getCurrentLanguageConfiguration().reload();
-                                            ctx.getSource().getSender().sendMessage(LanguageUtils.getMessage("commands.reload"));
+                                            VaxConfiguration config = BaseAPI.get().getConfiguration();
+                                            if (config != null) config.reload();
+                                            VaxConfiguration dbConfig = BaseAPI.get().getDatabaseConfiguration();
+                                            if (dbConfig != null) dbConfig.reload();
+                                            VaxConfiguration langConfig = BaseAPI.get().getCurrentLanguageConfiguration();
+                                            if (langConfig != null) langConfig.reload();
+                                            plugin.sendMessage(ctx.getSource().getSender(), "commands.reload");
                                         });
-                                        return 1;
+                                        return Command.SINGLE_SUCCESS;
                                     })
                             )
                             .build()

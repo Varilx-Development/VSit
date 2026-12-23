@@ -1,12 +1,15 @@
 name: VSit
-version: '1.0'
+version: '${version}'
 main: de.varilx.sit.VSit
 api-version: '1.21'
-authors: [ Dario ]
-description: A fully customizable sit plugin
+authors: [ Dario, Ayont ]
+website: https://modrinth.com/plugin/vsit
+description: A fully customizable sit and crawl plugin for Paper and Purpur (1.21–26.4)
 permissions:
   vsit.sit:
     description: "Allows the user to sit down"
+  vsit.toggle:
+    description: "Allows the user to toggle sitting on blocks"
   vsit.crawl:
     description: "Allows the user to crawl"
   vsit.crawl.toggle:

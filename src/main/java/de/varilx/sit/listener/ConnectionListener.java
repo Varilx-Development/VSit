@@ -7,7 +7,7 @@ import lombok.experimental.FieldDefaults;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
-import org.bukkit.event.player.PlayerLoginEvent;
+import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.persistence.PersistentDataType;
 
 /**
@@ -24,11 +24,10 @@ public class ConnectionListener implements Listener {
     VSit plugin;
 
     @EventHandler
-    public void onLogin(PlayerLoginEvent event) {
+    public void onJoin(PlayerJoinEvent event) {
         Player player = event.getPlayer();
-        if(!player.getPersistentDataContainer().has(plugin.getSitBlockedKey(), PersistentDataType.BOOLEAN)) {
+        if (!player.getPersistentDataContainer().has(plugin.getSitBlockedKey(), PersistentDataType.BOOLEAN)) {
             player.getPersistentDataContainer().set(plugin.getSitBlockedKey(), PersistentDataType.BOOLEAN, false);
         }
     }
-
 }
